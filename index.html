@@ -49,6 +49,8 @@ button { cursor: pointer; }
 header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
 header.top .mini { visibility: hidden; }
 header.top .mini.on { visibility: visible; }
+header.top.install-ready .mini { display: none; }
+header.top #installBtn { min-height: 44px; padding: 6px 10px; white-space: nowrap; }
 .lang { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
 
 /* logo (always left-to-right) */
@@ -140,8 +142,9 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
 }
 </style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d5cff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MR MAKER"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
 
-<header class="top wrap">
+<header class="top wrap" id="topBar">
   <div class="logo small mini" id="miniLogo"><span class="mr">MR</span><span class="mk">MAKER</span></div>
+  <button class="btn small" id="installBtn" type="button" hidden></button>
   <select class="lang" id="langSel" aria-label="Language">
     <option value="ar">العربية</option>
     <option value="de">Deutsch</option>
@@ -160,6 +163,7 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
   var L = {
     ar: {
       home: 'الرئيسية', search: 'بحث', ai: 'ذكاء اصطناعي', alerts: 'الإشعارات', activity: 'النشاط', account: 'حسابي',
+      install: 'تثبيت التطبيق', installed: 'تم تثبيت MR MAKER بنجاح.',
       searchPh: 'ابحث في الإنترنت…', searchBtn: 'بحث', aiMode: 'وضع الذكاء الاصطناعي',
       news: 'الأخبار', photos: 'الصور', mail: 'البريد', files: 'الملفات', maps: 'الخرائط', weather: 'الطقس', calendar: 'التقويم', music: 'الموسيقى',
       d_news: 'آخر الأخبار من مصادر مختلفة.', d_photos: 'صورك وألبوماتك في مكان واحد.', d_mail: 'بريدك الإلكتروني.', d_files: 'ملفاتك ومستنداتك.',
@@ -180,6 +184,7 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
     },
     de: {
       home: 'Start', search: 'Suche', ai: 'KI', alerts: 'Mitteilungen', activity: 'Aktivität', account: 'Konto',
+      install: 'App installieren', installed: 'MR MAKER wurde installiert.',
       searchPh: 'Im Web suchen…', searchBtn: 'Suchen', aiMode: 'KI-Modus',
       news: 'News', photos: 'Fotos', mail: 'E-Mail', files: 'Dateien', maps: 'Karten', weather: 'Wetter', calendar: 'Kalender', music: 'Musik',
       d_news: 'Aktuelle Nachrichten aus vielen Quellen.', d_photos: 'Deine Fotos und Alben an einem Ort.', d_mail: 'Dein E-Mail-Postfach.', d_files: 'Deine Dateien und Dokumente.',
@@ -200,6 +205,7 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
     },
     en: {
       home: 'Home', search: 'Search', ai: 'AI', alerts: 'Alerts', activity: 'Activity', account: 'Account',
+      install: 'Install app', installed: 'MR MAKER was installed.',
       searchPh: 'Search the web…', searchBtn: 'Search', aiMode: 'AI Mode',
       news: 'News', photos: 'Photos', mail: 'Mail', files: 'Files', maps: 'Maps', weather: 'Weather', calendar: 'Calendar', music: 'Music',
       d_news: 'Latest headlines from many sources.', d_photos: 'Your photos and albums in one place.', d_mail: 'Your email inbox.', d_files: 'Your files and documents.',
@@ -611,6 +617,7 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
     document.getElementById('langSel').value = lang;
+    document.getElementById('installBtn').textContent = t('install');
     document.getElementById('miniLogo').classList.toggle('on', tab !== 'home');
     var main = document.getElementById('main');
     main.textContent = '';
@@ -644,10 +651,36 @@ nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; 
   document.getElementById('langSel').addEventListener('change', function (e) {
     lang = e.target.value; store.set('lang', lang); render();
   });
+  var installPrompt = null;
+  var installBtn = document.getElementById('installBtn');
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    installPrompt = e;
+    installBtn.hidden = false;
+    document.getElementById('topBar').classList.add('install-ready');
+  });
+  installBtn.addEventListener('click', function () {
+    if (!installPrompt) return;
+    var prompt = installPrompt;
+    installPrompt = null;
+    installBtn.hidden = true;
+    document.getElementById('topBar').classList.remove('install-ready');
+    prompt.prompt().then(function () {
+      return prompt.userChoice;
+    }).catch(function (error) {
+      console.error('MR MAKER install prompt failed:', error);
+    });
+  });
+  window.addEventListener('appinstalled', function () {
+    installPrompt = null;
+    installBtn.hidden = true;
+    document.getElementById('topBar').classList.remove('install-ready');
+    toast(t('installed'));
+  });
   var start = location.hash.slice(1);
   if (VIEWS[start]) tab = start;
   render();
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(error){console.error('MR MAKER service worker registration failed:',error);});});}</script>
 </body></html>
