@@ -1,653 +1,632 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MR MAKER</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d5cff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
 <style>
-/* Layout: one-screen app. Header on top, scrolling main, six-button bar at the bottom. White, electric blue, ink black. */
-:root {
-  --bg: #ffffff;
-  --surface: #f3f6fd;
-  --fg: #0a1020;
-  --muted: #566078;
-  --line: #e1e7f3;
-  --accent: #1d5cff;
-  --accent-fg: #ffffff;
-  --ink: #0a1020;
-  --ink-fg: #ffffff;
-  --danger: #c62828;
-  --font-body: 'Inter', 'Cairo', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0a1020; --surface: #121a30; --fg: #eef2fb; --muted: #9aa6c0; --line: #1f2a44;
-    --accent: #5b8cff; --accent-fg: #0a1020; --ink: #eef2fb; --ink-fg: #0a1020; --danger: #ff8a80;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0a1020; --surface: #121a30; --fg: #eef2fb; --muted: #9aa6c0; --line: #1f2a44;
-  --accent: #5b8cff; --accent-fg: #0a1020; --ink: #eef2fb; --ink-fg: #0a1020; --danger: #ff8a80;
-  color-scheme: dark;
-}
-html, body { height: 100%; }
-body {
-  margin: 0; background: var(--bg); color: var(--fg);
-  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
-  display: flex; flex-direction: column; overflow: hidden;
-}
-html[lang="ar"] body { font-family: 'Cairo', var(--font-body); }
-*, *::before, *::after { box-sizing: border-box; }
-button, input, textarea, select { font: inherit; color: inherit; }
-button { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-
-/* header */
-header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
-header.top .mini { visibility: hidden; }
-header.top .mini.on { visibility: visible; }
-.lang { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
-
-/* logo (always left-to-right) */
-.logo { direction: ltr; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-display); font-weight: 700; letter-spacing: .06em; }
-.logo .mr { background: var(--accent); color: var(--accent-fg); border-radius: 8px; padding: 2px 8px; }
-.logo .mk { color: var(--fg); }
-.logo.big { font-size: clamp(2.2rem, 11vw, 3.4rem); gap: 12px; }
-.logo.big .mr { border-radius: 14px; padding: 0 16px; }
-.logo.small { font-size: 1.15rem; }
-
-main { flex: 1; min-height: 0; overflow-y: auto; }
-main > .view { padding-block: 20px 28px; max-width: 720px; margin-inline: auto; }
-h2 { font-family: var(--font-display); font-size: 1.35rem; margin: 0 0 14px; text-wrap: balance; }
-html[lang="ar"] h2 { font-family: 'Cairo', var(--font-display); }
-.muted { color: var(--muted); }
-.note { color: var(--muted); font-size: .85rem; margin: 14px 0 0; }
-
-/* home */
-.home { display: flex; flex-direction: column; align-items: center; gap: 22px; padding-top: 4vh; }
-.searchbox { width: 100%; display: flex; flex-direction: column; gap: 12px; }
-.searchbox input[type=search] { width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 15px 22px; font-size: 1.05rem; }
-.searchbox input[type=search]:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
-.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; text-decoration: none; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
-.btn.ink { background: var(--ink); border-color: var(--ink); color: var(--ink-fg); font-weight: 600; }
-.btn.small { min-height: 36px; padding: 6px 12px; font-size: .9rem; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
-.grid { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
-.tile { border: 1px solid var(--line); background: var(--bg); border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: .82rem; min-width: 0; }
-.tile .ic { font-size: 1.6rem; line-height: 1; }
-.tile span:last-child { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.tile:hover { border-color: var(--accent); }
-
-/* forms */
-label.f { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; font-size: .9rem; color: var(--muted); }
-input[type=text], input[type=email], textarea, input[type=search].plain { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 11px 14px; color: var(--fg); }
-textarea { resize: vertical; min-height: 84px; }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
-.seg button { border: 0; background: transparent; padding: 8px 14px; min-height: 40px; }
-.seg button[aria-pressed="true"] { background: var(--ink); color: var(--ink-fg); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
-
-/* chat */
-.chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-.bubble { max-width: 88%; padding: 10px 14px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.bubble.u { align-self: flex-end; background: var(--accent); color: var(--accent-fg); }
-.bubble.a { align-self: flex-start; background: var(--surface); border: 1px solid var(--line); }
-.composer { display: flex; gap: 8px; align-items: flex-end; }
-.composer textarea { min-height: 48px; height: 48px; }
-
-/* feed */
-.card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; background: var(--bg); min-width: 0; }
-.card .who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; font-weight: 700; overflow: hidden; flex: none; }
-.avatar.lg { width: 84px; height: 84px; font-size: 1.8rem; }
-.avatar img { width: 100%; height: 100%; object-fit: cover; }
-.card p { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.card img.photo { max-width: 100%; border-radius: 12px; display: block; margin-bottom: 8px; }
-.acts { display: flex; gap: 8px; flex-wrap: wrap; }
-.badge { font-size: .72rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
-.comments { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.comment { background: var(--surface); border-radius: 12px; padding: 6px 12px; font-size: .92rem; overflow-wrap: anywhere; }
-.cform { display: flex; gap: 8px; margin-top: 8px; }
-
-/* list items */
-.item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.item .grow { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
-
-/* bottom bar */
-nav.bar { display: flex; border-top: 1px solid var(--line); background: var(--bg); padding-bottom: env(safe-area-inset-bottom, 0px); }
-nav.bar .in { display: flex; width: 100%; max-width: 720px; margin-inline: auto; }
-nav.bar button { flex: 1; min-width: 0; border: 0; background: transparent; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .68rem; color: var(--muted); position: relative; }
-nav.bar button .ic { font-size: 1.35rem; line-height: 1.2; }
-nav.bar button[aria-current="page"] { color: var(--accent); font-weight: 600; }
-nav.bar button[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 22%; right: 22%; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
-nav.bar .dot { position: absolute; top: 6px; inset-inline-end: 28%; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); }
-
-/* sheet + toast */
-.sheet-bg { position: fixed; inset: 0; background: rgba(5, 10, 25, .45); display: flex; align-items: flex-end; justify-content: center; z-index: 20; }
-.sheet { width: 100%; max-width: 560px; background: var(--bg); border-radius: 20px 20px 0 0; padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 12px; }
-.sheet .big { font-size: 2.4rem; line-height: 1; }
-.toast { position: fixed; inset-inline: 16px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); background: var(--ink); color: var(--ink-fg); padding: 10px 16px; border-radius: 12px; z-index: 30; }
-@media (prefers-reduced-motion: no-preference) {
-  .view { animation: rise .25s ease-out; }
-  @keyframes rise { from { opacity: .0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-}
-</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d5cff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="MR MAKER"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"></head><body>
-
+:root{--bg:#fff;--surface:#f3f6fd;--fg:#0a1020;--muted:#566078;--line:#e1e7f3;--accent:#1d5cff;--accent-fg:#fff;--ink:#0a1020;--ink-fg:#fff;--danger:#c62828;--font-body:'Inter','Cairo',system-ui,sans-serif;--font-display:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--surface:#121a30;--fg:#eef2fb;--muted:#9aa6c0;--line:#1f2a44;--accent:#5b8cff;--accent-fg:#0a1020;--ink:#eef2fb;--ink-fg:#0a1020;--danger:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1020;--surface:#121a30;--fg:#eef2fb;--muted:#9aa6c0;--line:#1f2a44;--accent:#5b8cff;--accent-fg:#0a1020;--ink:#eef2fb;--ink-fg:#0a1020;--danger:#ff8a80;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.5;display:flex;flex-direction:column;overflow:hidden}
+html[lang="ar"] body{font-family:'Cairo',var(--font-body)}
+*,*::before,*::after{box-sizing:border-box}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.lang{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.logo{direction:ltr;display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:700;letter-spacing:.06em}
+.logo .mr{background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:2px 8px}
+.logo.big{font-size:clamp(2.2rem,11vw,3.4rem);gap:12px}
+.logo.big .mr{border-radius:14px;padding:0 16px}
+.logo.small{font-size:1.15rem}
+.mini{visibility:hidden}.mini.on{visibility:visible}
+main{flex:1;min-height:0;overflow-y:auto}
+main>.view{padding-block:20px 28px;max-width:720px;margin-inline:auto}
+h2{font-family:var(--font-display);font-size:1.35rem;margin:0 0 14px}
+html[lang="ar"] h2{font-family:'Cairo',var(--font-display)}
+.muted{color:var(--muted)}
+.note{color:var(--muted);font-size:.85rem;margin:14px 0 0}
+.home{display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:4vh}
+.searchbox{width:100%;display:flex;flex-direction:column;gap:12px}
+.searchbox input[type=search]{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:15px 22px;font-size:1.05rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 18px;text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:600}
+.btn.ink{background:var(--ink);border-color:var(--ink);color:var(--ink-fg);font-weight:600}
+.btn.small{min-height:36px;padding:6px 12px;font-size:.9rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.82rem;min-width:0}
+.tile .ic{font-size:1.6rem;line-height:1}
+label.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:.9rem;color:var(--muted)}
+input[type=text],input[type=email],input[type=password],textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;color:var(--fg)}
+textarea{resize:vertical;min-height:84px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.seg button{border:0;background:transparent;padding:8px 14px;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.bubble{max-width:88%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.u{align-self:flex-end;background:var(--accent);color:var(--accent-fg)}
+.bubble.a{align-self:flex-start;background:var(--surface);border:1px solid var(--line)}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:48px;height:48px}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;background:var(--bg);min-width:0}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none}
+.avatar.lg{width:84px;height:84px;font-size:1.8rem}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.card p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.photo{max-width:100%;border-radius:12px;display:block;margin-bottom:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.badge{font-size:.72rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted)}
+.comments{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.comment{background:var(--surface);border-radius:12px;padding:6px 12px;font-size:.92rem;overflow-wrap:anywhere}
+.cform{display:flex;gap:8px;margin-top:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.item .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+nav.bar{display:flex;border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bar .in{display:flex;width:100%;max-width:720px;margin-inline:auto}
+nav.bar button{flex:1;min-width:0;border:0;background:transparent;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;color:var(--muted);position:relative}
+nav.bar button .ic{font-size:1.35rem;line-height:1.2}
+nav.bar button[aria-current="page"]{color:var(--accent);font-weight:600}
+nav.bar button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+nav.bar .dot{position:absolute;top:6px;inset-inline-end:28%;width:9px;height:9px;border-radius:50%;background:var(--danger)}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,10,25,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet{width:100%;max-width:560px;background:var(--bg);border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.toast{position:fixed;inset-inline:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:fit-content;max-width:calc(100% - 32px);margin-inline:auto;background:var(--ink);color:var(--ink-fg);padding:10px 16px;border-radius:12px;z-index:30}
+[hidden]{display:none!important}
+</style></head>
+<body>
 <header class="top wrap">
-  <div class="logo small mini" id="miniLogo"><span class="mr">MR</span><span class="mk">MAKER</span></div>
+  <div class="logo small mini" id="miniLogo"><span class="mr">MR</span><span>MAKER</span></div>
   <select class="lang" id="langSel" aria-label="Language">
-    <option value="ar">العربية</option>
-    <option value="de">Deutsch</option>
-    <option value="en">English</option>
+    <option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option>
   </select>
 </header>
 <main id="main" class="wrap"></main>
-<nav class="bar wrap" id="bar"><div class="in" id="barIn"></div></nav>
+<nav class="bar wrap"><div class="in" id="barIn"></div></nav>
 <div id="layer"></div>
 
-<script>
-(function () {
-  'use strict';
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, query, where, orderBy, limit, onSnapshot, getDocs, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-  /* ---------- text in three languages ---------- */
-  var L = {
-    ar: {
-      home: 'الرئيسية', search: 'بحث', ai: 'ذكاء اصطناعي', alerts: 'الإشعارات', activity: 'النشاط', account: 'حسابي',
-      searchPh: 'ابحث في الإنترنت…', searchBtn: 'بحث', aiMode: 'وضع الذكاء الاصطناعي',
-      news: 'الأخبار', photos: 'الصور', mail: 'البريد', files: 'الملفات', maps: 'الخرائط', weather: 'الطقس', calendar: 'التقويم', music: 'الموسيقى',
-      d_news: 'آخر الأخبار من مصادر مختلفة.', d_photos: 'صورك وألبوماتك في مكان واحد.', d_mail: 'بريدك الإلكتروني.', d_files: 'ملفاتك ومستنداتك.',
-      d_maps: 'خرائط وعناوين واتجاهات.', d_weather: 'حالة الطقس في مدينتك.', d_calendar: 'مواعيدك وأحداثك.', d_music: 'استمع إلى الموسيقى.',
-      openNow: 'افتح الآن', openNote: 'يفتح الآن خدمة خارجية جاهزة. نسخة MR MAKER الخاصة بهذه الخدمة قادمة في المرحلة 3.', close: 'إغلاق',
-      engine: 'محرك البحث', goSearch: 'ابحث بـ', recent: 'عمليات بحث سابقة', noRecent: 'لا توجد عمليات بحث بعد.', emptyQ: 'اكتب شيئاً للبحث عنه.',
-      aiPh: 'اسأل أي شيء…', send: 'إرسال', thinking: 'يفكر…', aiIntro: 'مرحباً! أنا مساعد MR MAKER. اسألني أي شيء.',
-      aiLoading: 'جاري تجهيز المساعد…', aiNone: 'المساعد المدمج غير متاح بعد في هذه النسخة. زر الإرسال يفتح سؤالك في Claude.',
-      aiDenied: 'لم تتم الموافقة على استخدام المساعد.', aiLimit: 'تم تجاوز الحد مؤقتاً. حاول بعد قليل.', aiFail: 'تعذّر الحصول على إجابة. حاول مرة أخرى.',
-      statusPh: 'ماذا يدور في بالك؟', post: 'نشر', addPhoto: '📷 صورة', like: 'إعجاب', comment: 'تعليق', del: 'حذف', writeComment: 'اكتب تعليقاً…',
-      noPosts: 'لا توجد حالات بعد. انشر أول حالة لك.', example: 'مثال', exampleText: 'مرحباً بكم في MR MAKER! هكذا ستبدو الحالات عندما ينضم الناس.',
-      localNote: 'في هذه النسخة تبقى الحالات على هاتفك فقط. في المرحلة 2 سيرى الناس حالات بعضهم.',
-      you: 'أنت', name: 'الاسم', email: 'البريد الإلكتروني', bio: 'نبذة عنك', save: 'حفظ', saved: 'تم الحفظ', photoBtn: 'تغيير الصورة',
-      friends: 'الأصدقاء', friendName: 'اسم الصديق', add: 'إضافة', noFriends: 'لا يوجد أصدقاء بعد.', followers: 'المتابعون', following: 'أتابع',
-      accountNote: 'بياناتك محفوظة على هذا الجهاز فقط. تسجيل الدخول الحقيقي والحسابات المشتركة في المرحلة 2.',
-      nWelcome: 'أهلاً بك في MR MAKER!', nPosted: 'نشرت حالة جديدة.', nSaved: 'تم تحديث ملفك الشخصي.', nFriend: 'أضفت صديقاً: ',
-      nNote: 'هنا تظهر نشاطاتك الآن. إشعارات الآخرين تأتي مع الحسابات الحقيقية.', noNotifs: 'لا توجد إشعارات.', full: 'الذاكرة ممتلئة. جرّب صورة أصغر.', displayName: 'مستخدم MR MAKER'
-    },
-    de: {
-      home: 'Start', search: 'Suche', ai: 'KI', alerts: 'Mitteilungen', activity: 'Aktivität', account: 'Konto',
-      searchPh: 'Im Web suchen…', searchBtn: 'Suchen', aiMode: 'KI-Modus',
-      news: 'News', photos: 'Fotos', mail: 'E-Mail', files: 'Dateien', maps: 'Karten', weather: 'Wetter', calendar: 'Kalender', music: 'Musik',
-      d_news: 'Aktuelle Nachrichten aus vielen Quellen.', d_photos: 'Deine Fotos und Alben an einem Ort.', d_mail: 'Dein E-Mail-Postfach.', d_files: 'Deine Dateien und Dokumente.',
-      d_maps: 'Karten, Adressen und Routen.', d_weather: 'Das Wetter in deiner Stadt.', d_calendar: 'Deine Termine und Ereignisse.', d_music: 'Musik hören.',
-      openNow: 'Jetzt öffnen', openNote: 'Öffnet vorerst einen fertigen externen Dienst. Die eigene MR-MAKER-Version folgt in Phase 3.', close: 'Schließen',
-      engine: 'Suchmaschine', goSearch: 'Suchen mit', recent: 'Letzte Suchen', noRecent: 'Noch keine Suchen.', emptyQ: 'Gib einen Suchbegriff ein.',
-      aiPh: 'Frag irgendetwas…', send: 'Senden', thinking: 'Denkt nach…', aiIntro: 'Hallo! Ich bin der MR-MAKER-Assistent. Frag mich etwas.',
-      aiLoading: 'Assistent wird vorbereitet…', aiNone: 'Der eingebaute Assistent ist in dieser Version noch nicht verfügbar. Senden öffnet deine Frage in Claude.',
-      aiDenied: 'Die Nutzung des Assistenten wurde nicht erlaubt.', aiLimit: 'Limit vorübergehend erreicht. Versuch es gleich noch einmal.', aiFail: 'Keine Antwort erhalten. Bitte erneut versuchen.',
-      statusPh: 'Was machst du gerade?', post: 'Posten', addPhoto: '📷 Foto', like: 'Gefällt mir', comment: 'Kommentar', del: 'Löschen', writeComment: 'Kommentar schreiben…',
-      noPosts: 'Noch keine Status. Poste deinen ersten.', example: 'Beispiel', exampleText: 'Willkommen bei MR MAKER! So sehen Status aus, wenn andere dabei sind.',
-      localNote: 'In dieser Version bleiben Status nur auf deinem Handy. In Phase 2 sehen Leute die Status der anderen.',
-      you: 'Du', name: 'Name', email: 'E-Mail', bio: 'Über dich', save: 'Speichern', saved: 'Gespeichert', photoBtn: 'Foto ändern',
-      friends: 'Freunde', friendName: 'Name des Freundes', add: 'Hinzufügen', noFriends: 'Noch keine Freunde.', followers: 'Follower', following: 'Folge ich',
-      accountNote: 'Deine Daten liegen nur auf diesem Gerät. Echte Anmeldung und gemeinsame Konten kommen in Phase 2.',
-      nWelcome: 'Willkommen bei MR MAKER!', nPosted: 'Du hast einen neuen Status gepostet.', nSaved: 'Dein Profil wurde aktualisiert.', nFriend: 'Freund hinzugefügt: ',
-      nNote: 'Hier siehst du vorerst deine eigenen Aktivitäten. Mitteilungen von anderen kommen mit echten Konten.', noNotifs: 'Keine Mitteilungen.', full: 'Speicher voll. Versuche ein kleineres Foto.', displayName: 'MR-MAKER-Nutzer'
-    },
-    en: {
-      home: 'Home', search: 'Search', ai: 'AI', alerts: 'Alerts', activity: 'Activity', account: 'Account',
-      searchPh: 'Search the web…', searchBtn: 'Search', aiMode: 'AI Mode',
-      news: 'News', photos: 'Photos', mail: 'Mail', files: 'Files', maps: 'Maps', weather: 'Weather', calendar: 'Calendar', music: 'Music',
-      d_news: 'Latest headlines from many sources.', d_photos: 'Your photos and albums in one place.', d_mail: 'Your email inbox.', d_files: 'Your files and documents.',
-      d_maps: 'Maps, addresses and directions.', d_weather: 'The weather in your city.', d_calendar: 'Your appointments and events.', d_music: 'Listen to music.',
-      openNow: 'Open now', openNote: 'For now this opens a ready-made external service. The MR MAKER version of it comes in phase 3.', close: 'Close',
-      engine: 'Search engine', goSearch: 'Search with', recent: 'Recent searches', noRecent: 'No searches yet.', emptyQ: 'Type something to search for.',
-      aiPh: 'Ask anything…', send: 'Send', thinking: 'Thinking…', aiIntro: 'Hi! I am the MR MAKER assistant. Ask me anything.',
-      aiLoading: 'Getting the assistant ready…', aiNone: 'The built-in assistant is not available in this version yet. Send opens your question in Claude.',
-      aiDenied: 'Use of the assistant was not allowed.', aiLimit: 'Limit reached for now. Try again shortly.', aiFail: 'Could not get an answer. Please try again.',
-      statusPh: "What's on your mind?", post: 'Post', addPhoto: '📷 Photo', like: 'Like', comment: 'Comment', del: 'Delete', writeComment: 'Write a comment…',
-      noPosts: 'No statuses yet. Post your first one.', example: 'Example', exampleText: 'Welcome to MR MAKER! This is how statuses will look once people join.',
-      localNote: 'In this version statuses stay on your phone only. In phase 2 people will see each other\'s statuses.',
-      you: 'You', name: 'Name', email: 'Email', bio: 'About you', save: 'Save', saved: 'Saved', photoBtn: 'Change photo',
-      friends: 'Friends', friendName: "Friend's name", add: 'Add', noFriends: 'No friends yet.', followers: 'Followers', following: 'Following',
-      accountNote: 'Your data stays on this device only. Real sign-in and shared accounts come in phase 2.',
-      nWelcome: 'Welcome to MR MAKER!', nPosted: 'You posted a new status.', nSaved: 'Your profile was updated.', nFriend: 'You added a friend: ',
-      nNote: 'For now this shows your own activity. Alerts from other people arrive with real accounts.', noNotifs: 'No alerts.', full: 'Storage is full. Try a smaller photo.', displayName: 'MR MAKER user'
-    }
-  };
-  var SERVICES = [
-    { id: 'search', ic: '🔍', tab: 'search' },
-    { id: 'ai', ic: '🤖', tab: 'ai' },
-    { id: 'news', ic: '📰', url: 'https://news.google.com' },
-    { id: 'photos', ic: '📸', url: 'https://photos.google.com' },
-    { id: 'mail', ic: '✉️', url: 'https://mail.google.com' },
-    { id: 'files', ic: '📁', url: 'https://drive.google.com' },
-    { id: 'maps', ic: '🗺️', url: 'https://www.openstreetmap.org' },
-    { id: 'weather', ic: '🌤️', url: 'https://wttr.in' },
-    { id: 'calendar', ic: '📅', url: 'https://calendar.google.com' },
-    { id: 'music', ic: '🎵', url: 'https://music.youtube.com' }
-  ];
-  var ENGINES = {
-    google: { name: 'Google', url: 'https://www.google.com/search?q=' },
-    duck: { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
-    bing: { name: 'Bing', url: 'https://www.bing.com/search?q=' }
-  };
-  var TABS = [['home', '🏠', 'home'], ['search', '🔍', 'search'], ['ai', '🤖', 'ai'], ['alerts', '🔔', 'alerts'], ['activity', '📊', 'activity'], ['account', '👤', 'account']];
+/* ---------- configuration ---------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyANS056ISrGHgfS65id2OL0ARdXab7VYt4",
+  authDomain: "mr-maker-dcc36.firebaseapp.com",
+  projectId: "mr-maker-dcc36",
+  storageBucket: "mr-maker-dcc36.firebasestorage.app",
+  messagingSenderId: "81674674134",
+  appId: "1:81674674134:web:0c6983e8ac3e1498f0ce77"
+};
+const GEMINI_URL = "https://gemini.google.com/app";
 
-  /* ---------- helpers ---------- */
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('mrm.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('mrm.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-  };
-  function h(tag, a) {
-    var e = document.createElement(tag);
-    if (a) Object.keys(a).forEach(function (k) {
-      var v = a[k];
-      if (v == null || v === false) return;
-      if (k === 'class') e.className = v;
-      else if (k === 'text') e.textContent = v;
-      else if (k.indexOf('on') === 0) e.addEventListener(k.slice(2), v);
-      else if (v === true) e.setAttribute(k, '');
-      else e.setAttribute(k, v);
-    });
-    for (var i = 2; i < arguments.length; i++) {
-      var kids = [].concat(arguments[i]);
-      for (var j = 0; j < kids.length; j++) {
-        var c = kids[j];
-        if (c == null || c === false) continue;
-        e.append(c.nodeType ? c : document.createTextNode(String(c)));
-      }
-    }
-    return e;
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ---------- texts ---------- */
+const L = {
+  ar: { home:"الرئيسية", search:"بحث", ai:"ذكاء اصطناعي", alerts:"الإشعارات", activity:"الحالات", account:"حسابي",
+    searchPh:"ابحث في الإنترنت…", searchBtn:"بحث", aiMode:"وضع الذكاء الاصطناعي", goSearch:"ابحث بـ", engine:"محرك البحث", recent:"عمليات بحث سابقة", noRecent:"لا توجد عمليات بحث بعد.", emptyQ:"اكتب شيئاً للبحث عنه.",
+    aiPh:"اسأل أي شيء…", send:"إرسال", thinking:"يفكر…", aiIntro:"مرحباً! أنا مساعد MR MAKER. اسألني أي شيء.", aiFail:"تعذّر الحصول على إجابة. حاول مرة أخرى.",
+    statusPh:"ماذا يدور في بالك؟", post:"نشر", addPhoto:"📷 صورة", like:"إعجاب", comment:"تعليق", del:"حذف", writeComment:"اكتب تعليقاً…", noPosts:"لا توجد حالات بعد. كن أول من ينشر.",
+    login:"تسجيل الدخول", signup:"إنشاء حساب", logout:"تسجيل الخروج", email:"البريد الإلكتروني", password:"كلمة السر", name:"الاسم", bio:"نبذة عنك", save:"حفظ", saved:"تم الحفظ",
+    needLogin:"سجّل الدخول لتشوف هذه الصفحة.", noAccount:"ليس لديك حساب؟", haveAccount:"لديك حساب؟", switchSignup:"أنشئ حساباً", switchLogin:"سجّل الدخول",
+    friends:"الأصدقاء", addFriend:"أضف صديقاً بالبريد", send2:"إرسال طلب", requestSent:"تم إرسال الطلب", noFriends:"لا يوجد أصدقاء بعد.",
+    incoming:"طلبات صداقة واردة", accept:"قبول", decline:"رفض", noIncoming:"لا توجد طلبات جديدة.", notFound:"لم نجد حساباً بهذا البريد.", alreadyDone:"الطلب موجود مسبقاً.",
+    photoBtn:"تغيير الصورة", services:"الخدمات", openNow:"افتح الآن", openNote:"يفتح خدمة خارجية جاهزة. نسخة MR MAKER الخاصة بها قادمة في المرحلة 3.", close:"إغلاق",
+    tileNames:{search:"بحث",ai:"ذكاء اصطناعي",news:"الأخبار",photos:"الصور",mail:"البريد",files:"الملفات",maps:"الخرائط",weather:"الطقس",calendar:"التقويم",music:"الموسيقى",invoice:"الفواتير"},
+    displayName:"مستخدم MR MAKER", authErr:"تعذّر تنفيذ الطلب. تحقق من البيانات وحاول مرة أخرى.", fullPhoto:"الصورة كبيرة جداً. اختر صورة أصغر.",
+    aiNeedNet:"تعذّر الاتصال. تحقق من الإنترنت.", loginFirst:"سجّل الدخول أولاً لتنشر حالة." },
+  de: { home:"Start", search:"Suche", ai:"KI", alerts:"Mitteilungen", activity:"Status", account:"Konto",
+    searchPh:"Im Web suchen…", searchBtn:"Suchen", aiMode:"KI-Modus", goSearch:"Suchen mit", engine:"Suchmaschine", recent:"Letzte Suchen", noRecent:"Noch keine Suchen.", emptyQ:"Gib einen Suchbegriff ein.",
+    aiPh:"Frag irgendetwas…", send:"Senden", thinking:"Denkt nach…", aiIntro:"Hallo! Ich bin der MR-MAKER-Assistent. Frag mich etwas.", aiFail:"Keine Antwort erhalten. Bitte erneut versuchen.",
+    statusPh:"Was machst du gerade?", post:"Posten", addPhoto:"📷 Foto", like:"Gefällt mir", comment:"Kommentar", del:"Löschen", writeComment:"Kommentar schreiben…", noPosts:"Noch keine Status. Sei der Erste.",
+    login:"Anmelden", signup:"Konto erstellen", logout:"Abmelden", email:"E-Mail", password:"Passwort", name:"Name", bio:"Über dich", save:"Speichern", saved:"Gespeichert",
+    needLogin:"Melde dich an, um diese Seite zu sehen.", noAccount:"Noch kein Konto?", haveAccount:"Schon ein Konto?", switchSignup:"Konto erstellen", switchLogin:"Anmelden",
+    friends:"Freunde", addFriend:"Freund per E-Mail hinzufügen", send2:"Anfrage senden", requestSent:"Anfrage gesendet", noFriends:"Noch keine Freunde.",
+    incoming:"Eingehende Freundschaftsanfragen", accept:"Annehmen", decline:"Ablehnen", noIncoming:"Keine neuen Anfragen.", notFound:"Kein Konto mit dieser E-Mail gefunden.", alreadyDone:"Die Anfrage existiert bereits.",
+    photoBtn:"Foto ändern", services:"Dienste", openNow:"Jetzt öffnen", openNote:"Öffnet vorerst einen fertigen externen Dienst. Die MR-MAKER-Version folgt in Phase 3.", close:"Schließen",
+    tileNames:{search:"Suche",ai:"KI",news:"News",photos:"Fotos",mail:"E-Mail",files:"Dateien",maps:"Karten",weather:"Wetter",calendar:"Kalender",music:"Musik",invoice:"Rechnungen"},
+    displayName:"MR-MAKER-Nutzer", authErr:"Das hat nicht geklappt. Prüfe deine Angaben und versuche es erneut.", fullPhoto:"Das Foto ist zu groß. Wähle ein kleineres.",
+    aiNeedNet:"Verbindung fehlgeschlagen. Prüfe dein Internet.", loginFirst:"Melde dich an, um einen Status zu posten." },
+  en: { home:"Home", search:"Search", ai:"AI", alerts:"Alerts", activity:"Statuses", account:"Account",
+    searchPh:"Search the web…", searchBtn:"Search", aiMode:"AI Mode", goSearch:"Search with", engine:"Search engine", recent:"Recent searches", noRecent:"No searches yet.", emptyQ:"Type something to search for.",
+    aiPh:"Ask anything…", send:"Send", thinking:"Thinking…", aiIntro:"Hi! I am the MR MAKER assistant. Ask me anything.", aiFail:"Could not get an answer. Please try again.",
+    statusPh:"What's on your mind?", post:"Post", addPhoto:"📷 Photo", like:"Like", comment:"Comment", del:"Delete", writeComment:"Write a comment…", noPosts:"No statuses yet. Be the first to post.",
+    login:"Sign in", signup:"Create account", logout:"Sign out", email:"Email", password:"Password", name:"Name", bio:"About you", save:"Save", saved:"Saved",
+    needLogin:"Sign in to see this page.", noAccount:"No account yet?", haveAccount:"Already have an account?", switchSignup:"Create an account", switchLogin:"Sign in",
+    friends:"Friends", addFriend:"Add a friend by email", send2:"Send request", requestSent:"Request sent", noFriends:"No friends yet.",
+    incoming:"Incoming friend requests", accept:"Accept", decline:"Decline", noIncoming:"No new requests.", notFound:"No account found with this email.", alreadyDone:"This request already exists.",
+    photoBtn:"Change photo", services:"Services", openNow:"Open now", openNote:"For now this opens a ready-made external service. The MR MAKER version comes in phase 3.", close:"Close",
+    tileNames:{search:"Search",ai:"AI",news:"News",photos:"Photos",mail:"Mail",files:"Files",maps:"Maps",weather:"Weather",calendar:"Calendar",music:"Music",invoice:"Invoices"},
+    displayName:"MR MAKER user", authErr:"That did not work. Check your details and try again.", fullPhoto:"The photo is too big. Pick a smaller one.",
+    aiNeedNet:"Connection failed. Check your internet.", loginFirst:"Sign in to post a status." }
+};
+const SERVICES = [
+  { id:"search", ic:"🔍", tab:"search" }, { id:"ai", ic:"🤖", tab:"ai" },
+  { id:"news", ic:"📰", url:"https://news.google.com" }, { id:"photos", ic:"📸", url:"https://photos.google.com" },
+  { id:"mail", ic:"✉️", url:"https://mail.google.com" }, { id:"files", ic:"📁", url:"https://drive.google.com" },
+  { id:"maps", ic:"🗺️", url:"https://www.openstreetmap.org" }, { id:"weather", ic:"🌤️", url:"https://wttr.in" },
+  { id:"calendar", ic:"📅", url:"https://calendar.google.com" }, { id:"music", ic:"🎵", url:"https://music.youtube.com" }, { id:"invoice", ic:"🧾", tab:"invoice" }
+];
+const ENGINES = { google:{name:"Google",url:"https://www.google.com/search?q="}, duck:{name:"DuckDuckGo",url:"https://duckduckgo.com/?q="}, bing:{name:"Bing",url:"https://www.bing.com/search?q="} };
+const TABS = [["home","🏠"],["search","🔍"],["ai","🤖"],["alerts","🔔"],["activity","📊"],["account","👤"]];
+
+/* ---------- state ---------- */
+let lang = localStorage.getItem("mrm.lang") || "ar";
+if (!L[lang]) lang = "ar";
+let engine = localStorage.getItem("mrm.engine") || "google";
+let tab = "home";
+let me = null;          // firebase user
+let profile = null;     // users/{uid} data
+let posts = [];
+let friendships = [];   // docs with users[], requester, status
+const userCache = new Map();
+let authMode = "login"; // login | signup
+let chat = [];
+let aiBusy = false;
+let unsubPosts = null, unsubFriends = null, unsubProfile = null;
+let query_ = "";
+
+const t = k => (L[lang] && L[lang][k]) || L.en[k] || k;
+
+/* ---------- helpers ---------- */
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  if (a) for (const k in a) {
+    const v = a[k];
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, "");
+    else e.setAttribute(k, v);
   }
-  function t(k) { return (L[lang] && L[lang][k]) || L.en[k] || k; }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function fmt(ts) {
-    try { return new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ts)); } catch (e) { return new Date(ts).toLocaleString(); }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
   }
-  function initials(n) { n = (n || '').trim(); return n ? n.slice(0, 1).toUpperCase() : '👤'; }
-  function resizeImage(file, max, cb) {
-    var r = new FileReader();
-    r.onerror = function () { cb(null); };
-    r.onload = function () {
-      var img = new Image();
-      img.onerror = function () { cb(null); };
-      img.onload = function () {
-        var s = Math.min(1, max / Math.max(img.width, img.height));
-        var c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.width * s));
-        c.height = Math.max(1, Math.round(img.height * s));
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        cb(c.toDataURL('image/jpeg', 0.72));
-      };
-      img.src = r.result;
+  return e;
+}
+function toast(msg) {
+  document.querySelectorAll(".toast").forEach(x => x.remove());
+  const el = h("div", { class: "toast", role: "status", text: msg });
+  document.body.append(el);
+  setTimeout(() => el.remove(), 2400);
+}
+function fmt(ts) {
+  try { return new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short" }).format(new Date(ts)); }
+  catch { return new Date(ts).toLocaleString(); }
+}
+function initials(n) { n = (n || "").trim(); return n ? n.slice(0, 1).toUpperCase() : "👤"; }
+function avatarEl(u, cls = "avatar") {
+  const a = h("div", { class: cls });
+  if (u && u.avatar) a.append(h("img", { src: u.avatar, alt: "" })); else a.textContent = initials(u && u.name);
+  return a;
+}
+function resizeImage(file, max, cb) {
+  const r = new FileReader();
+  r.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      cb(c.toDataURL("image/jpeg", 0.6));
     };
-    r.readAsDataURL(file);
-  }
-  var toastTimer;
-  function toast(msg) {
-    var old = document.getElementById('toast'); if (old) old.remove();
-    var el = h('div', { class: 'toast', id: 'toast', role: 'status', text: msg });
-    document.body.append(el);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.remove(); }, 2200);
-  }
+    img.onerror = () => cb(null);
+    img.src = r.result;
+  };
+  r.onerror = () => cb(null);
+  r.readAsDataURL(file);
+}
+async function userOf(uid) {
+  if (!uid) return null;
+  if (userCache.has(uid)) return userCache.get(uid);
+  try {
+    const s = await getDoc(doc(db, "users", uid));
+    const d = s.exists() ? s.data() : null;
+    userCache.set(uid, d);
+    if (d) refreshSocial();
+    return d;
+  } catch { return null; }
+}
+function nameOf(uid) {
+  if (me && uid === me.uid && profile) return profile.name || t("displayName");
+  const u = userCache.get(uid);
+  if (u === undefined) userOf(uid);
+  return (u && u.name) || t("displayName");
+}
+const pairId = (a, b) => [a, b].sort().join("_");
+function friendUids() {
+  if (!me) return [];
+  return friendships.filter(f => f.status === "accepted").map(f => f.users.find(u => u !== me.uid));
+}
+function incomingReqs() {
+  if (!me) return [];
+  return friendships.filter(f => f.status === "pending" && f.requester !== me.uid);
+}
 
-  /* ---------- state ---------- */
-  var lang = store.get('lang', 'ar'); if (!L[lang]) lang = 'ar';
-  var profile = store.get('profile', { name: 'محمد مصري', email: 'marimohamd123@gmail.com', bio: '', avatar: '' });
-  if (!profile.email) profile.email = 'marimohamd123@gmail.com';
-  if (!profile.name) profile.name = 'محمد مصري';
-  var posts = store.get('posts', []);
-  var friends = store.get('friends', []);
-  var notifs = store.get('notifs', []);
-  var recent = store.get('recent', []);
-  var engine = store.get('engine', 'google'); if (!ENGINES[engine]) engine = 'google';
-  var seen = store.get('seen', 0);
-  var query = '';
-  var tab = 'home';
-  var chat = [];
-  var busy = false;
-  var pendingAI = null;
-  var sample = null, sampleState = 'loading';
-
-  function addNotif(key, extra) {
-    notifs.unshift({ ts: Date.now(), key: key, extra: extra || '' });
-    notifs = notifs.slice(0, 50);
-    store.set('notifs', notifs);
-    updateBadge();
-  }
-  if (!notifs.length) { notifs.push({ ts: Date.now(), key: 'nWelcome', extra: '' }); store.set('notifs', notifs); }
-
-  /* ---------- AI (real, through the page's sample capability) ---------- */
-  (function () {
-    var p;
-    try { p = window.claude && window.claude.use ? window.claude.use('sample') : Promise.resolve(null); } catch (e) { p = Promise.resolve(null); }
-    Promise.resolve(p).then(function (s) { sample = s || null; }, function () { sample = null; }).then(function () {
-      sampleState = sample ? 'ok' : 'none';
-      updateAIStatus();
-    });
-  })();
-  function updateAIStatus() {
-    var st = document.getElementById('aiStatus'), btn = document.getElementById('aiSend');
-    if (st) {
-      st.textContent = sampleState === 'loading' ? t('aiLoading') : (sampleState === 'none' ? t('aiNone') : '');
-      st.hidden = sampleState === 'ok';
+/* ---------- Firebase: auth + live data ---------- */
+onAuthStateChanged(auth, async user => {
+  me = user;
+  if (unsubProfile) { unsubProfile(); unsubProfile = null; }
+  if (unsubFriends) { unsubFriends(); unsubFriends = null; }
+  if (unsubPosts) { unsubPosts(); unsubPosts = null; }
+  if (user) {
+    const ref = doc(db, "users", user.uid);
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, { name: user.displayName || (user.email || "").split("@")[0], email: (user.email || "").toLowerCase(), bio: "", avatar: "", createdAt: Date.now() });
     }
-    if (btn) btn.disabled = busy || sampleState === 'loading';
+    unsubProfile = onSnapshot(ref, s => { profile = s.exists() ? s.data() : null; userCache.set(user.uid, profile); refreshSocial(); if (tab === "account") render(); });
+    unsubFriends = onSnapshot(query(collection(db, "friendships"), where("users", "array-contains", user.uid)), s => {
+      friendships = s.docs.map(d => ({ id: d.id, ...d.data() }));
+      friendships.forEach(f => f.users.forEach(u => { if (!userCache.has(u)) userOf(u); }));
+      refreshSocial();
+    }, () => toast(t("authErr")));
+  } else {
+    profile = null; friendships = [];
   }
-  function askAI(text) {
-    text = (text || '').trim();
-    if (!text || busy || sampleState !== 'ok') return;
-    chat.push({ role: 'user', content: text });
-    var reply = { role: 'assistant', content: '' };
-    chat.push(reply);
-    busy = true;
-    drawChat(true);
-    var hist = chat.slice(0, -1).slice(-10);
-    while (hist.length && hist[0].role !== 'user') hist.shift();
-    var msgs = hist.map(function (m) { return { role: m.role, content: m.content }; });
-    msgs[0].content = 'You are the assistant inside the MR MAKER app. Answer clearly and briefly in the same language as the user\'s latest message. Plain text only, no markdown tables.\n\n' + msgs[0].content;
-    var done = function () { busy = false; drawChat(false); updateAIStatus(); };
-    sample(msgs, { cache: false, onText: function (x) { reply.content = x.text; drawChat(true); } }).then(function (r) {
-      if (r && r.text) reply.content = r.text;
-      if (!reply.content) reply.content = t('aiFail');
-      done();
-    }, function (err) {
-      var c = err && err.code;
-      reply.content = c === 'not_granted' ? t('aiDenied') : (c === 'rate_limited' ? t('aiLimit') : t('aiFail'));
-      done();
-    });
-  }
-  function drawChat(scroll) {
-    var box = document.getElementById('chatBox'); if (!box) return;
-    box.textContent = '';
-    box.append(h('div', { class: 'bubble a', text: t('aiIntro') }));
-    chat.forEach(function (m) {
-      var txt = m.content || (m.role === 'assistant' ? t('thinking') : '');
-      box.append(h('div', { class: 'bubble ' + (m.role === 'user' ? 'u' : 'a'), text: txt }));
-    });
-    updateAIStatus();
-    if (scroll) { var main = document.getElementById('main'); main.scrollTop = main.scrollHeight; }
-  }
-
-  /* ---------- views ---------- */
-  function logo(big) { return h('div', { class: 'logo ' + (big ? 'big' : 'small'), 'aria-label': 'MR MAKER' }, h('span', { class: 'mr', text: 'MR' }), h('span', { class: 'mk', text: 'MAKER' })); }
-
-  function searchHref(q) { return ENGINES[engine].url + encodeURIComponent(q); }
-  function rememberSearch(q) {
-    recent = [q].concat(recent.filter(function (x) { return x !== q; })).slice(0, 8);
-    store.set('recent', recent);
-  }
-
-  function viewHome() {
-    var input = h('input', { type: 'search', id: 'q', placeholder: t('searchPh'), value: query, autocomplete: 'off', enterkeyhint: 'search', 'aria-label': t('searchPh') });
-    var go = h('a', { class: 'btn primary', id: 'goSearch', href: query ? searchHref(query) : '#', target: '_blank', rel: 'noopener noreferrer', text: t('searchBtn') });
-    function sync() { query = input.value; go.setAttribute('href', query.trim() ? searchHref(query.trim()) : '#'); }
-    input.addEventListener('input', sync);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
-    go.addEventListener('click', function (e) {
-      var q = input.value.trim();
-      if (!q) { e.preventDefault(); toast(t('emptyQ')); input.focus(); return; }
-      rememberSearch(q);
-    });
-    var aiBtn = h('button', { class: 'btn ink', type: 'button', text: '🤖 ' + t('aiMode'), onclick: function () {
-      var q = input.value.trim();
-      if (q) pendingAI = q;
-      go_('ai');
-    } });
-    var grid = h('div', { class: 'grid' }, SERVICES.map(function (s) {
-      return h('button', { class: 'tile', type: 'button', onclick: function () { openService(s); } }, h('span', { class: 'ic', 'aria-hidden': 'true', text: s.ic }), h('span', { text: t(s.id === 'search' ? 'search' : s.id === 'ai' ? 'ai' : s.id) }));
-    }));
-    return h('div', { class: 'view home' }, logo(true), h('div', { class: 'searchbox' }, input, h('div', { class: 'row' }, go, aiBtn)), grid);
-  }
-
-  function openService(s) {
-    if (s.tab) { go_(s.tab); return; }
-    var layer = document.getElementById('layer');
-    function close() { layer.textContent = ''; }
-    layer.textContent = '';
-    layer.append(h('div', { class: 'sheet-bg', onclick: function (e) { if (e.target === e.currentTarget) close(); } },
-      h('div', { class: 'sheet', role: 'dialog', 'aria-label': t(s.id) },
-        h('div', { class: 'big', 'aria-hidden': 'true', text: s.ic }),
-        h('h2', { text: t(s.id) }),
-        h('p', { class: 'muted', text: t('d_' + s.id) }),
-        h('p', { class: 'note', text: t('openNote') }),
-        h('div', { class: 'row' },
-          h('a', { class: 'btn primary', href: s.url, target: '_blank', rel: 'noopener noreferrer', text: t('openNow') }),
-          h('button', { class: 'btn', type: 'button', onclick: close, text: t('close') })))));
-  }
-
-  function viewSearch() {
-    var input = h('input', { type: 'search', class: 'plain', id: 'q2', placeholder: t('searchPh'), value: query, autocomplete: 'off', enterkeyhint: 'search', 'aria-label': t('searchPh') });
-    var seg = h('div', { class: 'seg', role: 'group', 'aria-label': t('engine') }, Object.keys(ENGINES).map(function (k) {
-      return h('button', { type: 'button', 'aria-pressed': String(k === engine), text: ENGINES[k].name, onclick: function () { engine = k; store.set('engine', k); render(); } });
-    }));
-    var go = h('a', { class: 'btn primary', href: query ? searchHref(query) : '#', target: '_blank', rel: 'noopener noreferrer', text: t('goSearch') + ' ' + ENGINES[engine].name });
-    function sync() { query = input.value; go.setAttribute('href', query.trim() ? searchHref(query.trim()) : '#'); }
-    input.addEventListener('input', sync);
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
-    go.addEventListener('click', function (e) {
-      var q = input.value.trim();
-      if (!q) { e.preventDefault(); toast(t('emptyQ')); input.focus(); return; }
-      rememberSearch(q);
-      var box = document.getElementById('recentBox'); if (box) drawRecent(box);
-    });
-    var rbox = h('div', { id: 'recentBox' });
-    function drawRecent(box) {
-      box.textContent = '';
-      box.append(h('h2', { text: t('recent') }));
-      if (!recent.length) { box.append(h('p', { class: 'muted', text: t('noRecent') })); return; }
-      box.append(h('div', { class: 'chips' }, recent.map(function (r) {
-        return h('button', { class: 'chip', type: 'button', text: r, onclick: function () { input.value = r; sync(); input.focus(); } });
-      })));
-    }
-    drawRecent(rbox);
-    return h('div', { class: 'view' }, h('h2', { text: t('search') }), input, h('div', { style: 'height:12px' }), seg, h('div', { class: 'row', style: 'justify-content:flex-start' }, go), h('div', { style: 'height:22px' }), rbox);
-  }
-
-  function viewAI() {
-    var ta = h('textarea', { id: 'aiIn', placeholder: t('aiPh'), 'aria-label': t('aiPh'), rows: '1' });
-    var send = h('button', { class: 'btn primary', id: 'aiSend', type: 'button', text: t('send'), disabled: true });
-    function fire() { var v = ta.value; if (!v.trim()) return; ta.value = ''; if (sampleState === 'none') { var a = document.createElement('a'); a.href = 'https://claude.ai/new?q=' + encodeURIComponent(v); a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); return; } askAI(v); }
-    send.addEventListener('click', fire);
-    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); fire(); } });
-    var v = h('div', { class: 'view' }, h('h2', { text: t('ai') }), h('p', { class: 'note', id: 'aiStatus', role: 'status', hidden: true }), h('div', { class: 'chat', id: 'chatBox' }), h('div', { class: 'composer' }, ta, send));
-    setTimeout(function () {
-      drawChat(false);
-      if (pendingAI && sampleState === 'ok') { var q = pendingAI; pendingAI = null; askAI(q); }
-      else if (pendingAI && sampleState === 'loading') { var iv = setInterval(function () { if (sampleState !== 'loading') { clearInterval(iv); if (tab === 'ai' && pendingAI) { var q2 = pendingAI; pendingAI = null; askAI(q2); } } }, 400); }
-      else pendingAI = null;
-    }, 0);
-    return v;
-  }
-
-  function viewAlerts() {
-    seen = notifs.length; store.set('seen', seen); updateBadge();
-    var list = notifs.length ? notifs.map(function (n) {
-      return h('div', { class: 'item' }, h('div', { class: 'ic', 'aria-hidden': 'true', text: '🔔' }), h('div', { class: 'grow' }, h('div', { text: t(n.key) + (n.extra || '') }), h('div', { class: 'muted', style: 'font-size:.8rem', text: fmt(n.ts) })));
-    }) : h('p', { class: 'muted', text: t('noNotifs') });
-    return h('div', { class: 'view' }, h('h2', { text: t('alerts') }), list, h('p', { class: 'note', text: t('nNote') }));
-  }
-
-  function viewActivity() {
-    var ta = h('textarea', { id: 'stIn', placeholder: t('statusPh'), 'aria-label': t('statusPh') });
-    var photo = null;
-    var prev = h('div');
-    var file = h('input', { type: 'file', id: 'stFile', accept: 'image/*', hidden: true });
-    file.addEventListener('change', function () {
-      var f = file.files && file.files[0]; if (!f) return;
-      resizeImage(f, 900, function (d) {
-        if (!d) return;
-        photo = d; prev.textContent = ''; prev.append(h('img', { class: 'photo', src: d, alt: '' }));
-      });
-    });
-    var feed = h('div', { id: 'feed' });
-    var postBtn = h('button', { class: 'btn primary', type: 'button', text: t('post'), onclick: function () {
-      var text = ta.value.trim();
-      if (!text && !photo) return;
-      var p = { id: uid(), text: text, img: photo, ts: Date.now(), likes: 0, liked: false, comments: [] };
-      posts.unshift(p);
-      if (!store.set('posts', posts)) { p.img = null; if (!store.set('posts', posts)) { posts.shift(); } toast(t('full')); }
-      else addNotif('nPosted');
-      ta.value = ''; photo = null; prev.textContent = ''; file.value = '';
-      drawFeed(feed);
-    } });
-    var comp = h('div', { class: 'card' }, ta, prev, h('div', { class: 'row', style: 'justify-content:space-between;margin-top:10px' },
-      h('button', { class: 'btn small', type: 'button', text: t('addPhoto'), onclick: function () { file.click(); } }), postBtn), file);
-    drawFeed(feed);
-    return h('div', { class: 'view' }, h('h2', { text: t('activity') }), comp, feed, h('p', { class: 'note', text: t('localNote') }));
-  }
-
-  function postCard(p) {
-    var name = profile.name || t('displayName');
-    var cbox = h('div', { class: 'comments' });
-    var cform = h('div', { class: 'cform', hidden: true });
-    function drawComments() {
-      cbox.textContent = '';
-      p.comments.forEach(function (c) { cbox.append(h('div', { class: 'comment', text: c })); });
-    }
-    var cin = h('input', { type: 'text', placeholder: t('writeComment'), 'aria-label': t('writeComment') });
-    function addC() {
-      var v = cin.value.trim(); if (!v) return;
-      p.comments.push(v); cin.value = ''; store.set('posts', posts); drawComments(); cnt.textContent = t('comment') + ' (' + p.comments.length + ')';
-    }
-    cin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addC(); } });
-    cform.append(cin, h('button', { class: 'btn small', type: 'button', text: t('send'), onclick: addC }));
-    var like = h('button', { class: 'btn small', type: 'button', 'aria-pressed': String(p.liked) });
-    function paintLike() { like.textContent = (p.liked ? '💙 ' : '🤍 ') + t('like') + ' (' + p.likes + ')'; like.setAttribute('aria-pressed', String(p.liked)); }
-    like.addEventListener('click', function () { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; store.set('posts', posts); paintLike(); });
-    paintLike();
-    var cnt = h('button', { class: 'btn small', type: 'button', text: t('comment') + ' (' + p.comments.length + ')', onclick: function () { cform.hidden = !cform.hidden; if (!cform.hidden) cin.focus(); } });
-    var del = h('button', { class: 'btn small', type: 'button', text: t('del'), onclick: function () {
-      posts = posts.filter(function (x) { return x.id !== p.id; }); store.set('posts', posts); drawFeed(document.getElementById('feed'));
-    } });
-    drawComments();
-    return h('article', { class: 'card' },
-      h('div', { class: 'who' }, avatarEl(profile, 'avatar'), h('div', null, h('strong', { text: name }), h('div', { class: 'muted', style: 'font-size:.8rem', text: fmt(p.ts) }))),
-      p.text ? h('p', { text: p.text }) : null,
-      p.img ? h('img', { class: 'photo', src: p.img, alt: '' }) : null,
-      h('div', { class: 'acts' }, like, cnt, del), cbox, cform);
-  }
-  function drawFeed(box) {
-    if (!box) return;
-    box.textContent = '';
-    if (!posts.length) {
-      box.append(h('p', { class: 'muted', text: t('noPosts') }));
-      box.append(h('article', { class: 'card' },
-        h('div', { class: 'who' }, h('div', { class: 'avatar', text: 'M' }), h('div', null, h('strong', { text: 'MR MAKER' }), ' ', h('span', { class: 'badge', text: t('example') }))),
-        h('p', { text: t('exampleText') })));
-      return;
-    }
-    posts.forEach(function (p) { box.append(postCard(p)); });
-  }
-  function avatarEl(pr, cls) {
-    var a = h('div', { class: cls });
-    if (pr.avatar) a.append(h('img', { src: pr.avatar, alt: '' })); else a.textContent = initials(pr.name);
-    return a;
-  }
-
-  function viewAccount() {
-    var name = h('input', { type: 'text', id: 'pName', value: profile.name, autocomplete: 'name' });
-    var email = h('input', { type: 'email', id: 'pEmail', value: profile.email, autocomplete: 'email', inputmode: 'email', dir: 'ltr' });
-    var bio = h('textarea', { id: 'pBio', text: profile.bio });
-    var head = h('div', { class: 'profile-head' });
-    function drawHead() {
-      head.textContent = '';
-      head.append(avatarEl(profile, 'avatar lg'), h('div', null, h('strong', { style: 'font-size:1.15rem', text: profile.name || t('displayName') }), h('div', { class: 'muted', dir: 'ltr', style: 'overflow-wrap:anywhere', text: profile.email || '' }),
-        h('div', { class: 'muted', style: 'font-size:.85rem', text: t('friends') + ': ' + friends.length + ' · ' + t('followers') + ': 0 · ' + t('following') + ': 0' })));
-    }
-    drawHead();
-    var file = h('input', { type: 'file', id: 'pFile', accept: 'image/*', hidden: true });
-    file.addEventListener('change', function () {
-      var f = file.files && file.files[0]; if (!f) return;
-      resizeImage(f, 320, function (d) {
-        if (!d) return;
-        profile.avatar = d;
-        if (!store.set('profile', profile)) { profile.avatar = ''; toast(t('full')); }
-        drawHead();
-      });
-    });
-    var save = h('button', { class: 'btn primary', type: 'button', text: t('save'), onclick: function () {
-      profile.name = name.value.trim(); profile.email = email.value.trim(); profile.bio = bio.value.trim();
-      store.set('profile', profile); addNotif('nSaved'); drawHead(); toast(t('saved'));
-    } });
-    var fin = h('input', { type: 'text', id: 'fIn', placeholder: t('friendName'), 'aria-label': t('friendName') });
-    var flist = h('div');
-    function drawFriends() {
-      flist.textContent = '';
-      if (!friends.length) { flist.append(h('p', { class: 'muted', text: t('noFriends') })); return; }
-      friends.forEach(function (f, i) {
-        flist.append(h('div', { class: 'item' }, h('div', { class: 'avatar', text: initials(f) }), h('div', { class: 'grow', text: f }),
-          h('button', { class: 'btn small', type: 'button', text: t('del'), onclick: function () { friends.splice(i, 1); store.set('friends', friends); drawFriends(); drawHead(); } })));
-      });
-    }
-    function addF() {
-      var v = fin.value.trim(); if (!v) return;
-      friends.push(v); store.set('friends', friends); addNotif('nFriend', v); fin.value = ''; drawFriends(); drawHead();
-    }
-    fin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addF(); } });
-    drawFriends();
-    return h('div', { class: 'view' }, h('h2', { text: t('account') }), head,
-      h('div', { class: 'row', style: 'justify-content:flex-start;margin-bottom:16px' }, h('button', { class: 'btn small', type: 'button', text: t('photoBtn'), onclick: function () { file.click(); } }), file),
-      h('label', { class: 'f', for: 'pName' }, t('name'), name),
-      h('label', { class: 'f', for: 'pEmail' }, t('email'), email),
-      h('label', { class: 'f', for: 'pBio' }, t('bio'), bio),
-      save,
-      h('div', { style: 'height:26px' }),
-      h('h2', { text: t('friends') }),
-      h('div', { class: 'cform', style: 'margin:0 0 8px' }, fin, h('button', { class: 'btn small', type: 'button', text: t('add'), onclick: addF })),
-      flist,
-      h('p', { class: 'note', text: t('accountNote') }));
-  }
-
-  /* ---------- shell ---------- */
-  var VIEWS = { home: viewHome, search: viewSearch, ai: viewAI, alerts: viewAlerts, activity: viewActivity, account: viewAccount };
-  function render() {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-    document.getElementById('langSel').value = lang;
-    document.getElementById('miniLogo').classList.toggle('on', tab !== 'home');
-    var main = document.getElementById('main');
-    main.textContent = '';
-    main.append(VIEWS[tab]());
-    main.scrollTop = 0;
-    var bar = document.getElementById('barIn');
-    bar.textContent = '';
-    TABS.forEach(function (x) {
-      var b = h('button', { type: 'button', 'aria-current': x[0] === tab ? 'page' : null, onclick: function () { go_(x[0]); } },
-        h('span', { class: 'ic', 'aria-hidden': 'true', text: x[1] }), h('span', { text: t(x[2]) }));
-      if (x[0] === 'alerts') b.append(h('span', { class: 'dot', id: 'dot', hidden: true }));
-      bar.append(b);
-    });
-    updateBadge();
-  }
-  function updateBadge() {
-    var d = document.getElementById('dot'); if (d) d.hidden = !(notifs.length > seen && tab !== 'alerts');
-  }
-  function go_(name) {
-    if (!VIEWS[name]) name = 'home';
-    var changed = name !== tab;
-    tab = name;
-    var layer = document.getElementById('layer'); layer.textContent = '';
-    if (location.hash.slice(1) !== name) { try { location.hash = name; } catch (e) {} }
-    if (changed || true) render();
-  }
-  window.addEventListener('hashchange', function () {
-    var n = location.hash.slice(1);
-    if (VIEWS[n] && n !== tab) go_(n);
-  });
-  document.getElementById('langSel').addEventListener('change', function (e) {
-    lang = e.target.value; store.set('lang', lang); render();
-  });
-  var start = location.hash.slice(1);
-  if (VIEWS[start]) tab = start;
+  unsubPosts = onSnapshot(query(collection(db, "posts"), orderBy("createdAt", "desc"), limit(50)), s => {
+    posts = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    refreshFeed();
+  }, () => {});
   render();
-})();
+});
+
+/* ---------- AI (Gemini REST) ---------- */
+async function askAI(text) {
+  if (aiBusy || !text.trim()) return;
+  chat.push({ role: "user", text });
+  const reply = { role: "model", text: "" };
+  chat.push(reply);
+  aiBusy = true; drawChat();
+  const contents = chat.slice(0, -1).slice(-12).map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: "You are the assistant inside the MR MAKER app. Answer clearly and briefly in the same language as the user's latest message. Plain text only." }] },
+        contents
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error((data.error && data.error.message) || res.status);
+    reply.text = (data.candidates && data.candidates[0] && data.candidates[0].content.parts.map(p => p.text).join("")) || t("aiFail");
+  } catch (e) {
+    reply.text = t("aiFail") + (e && e.message ? "\n(" + e.message + ")" : "");
+  }
+  aiBusy = false; drawChat();
+}
+function drawChat() {
+  const box = document.getElementById("chatBox"); if (!box) return;
+  box.textContent = "";
+  box.append(h("div", { class: "bubble a", text: t("aiIntro") }));
+  chat.forEach(m => box.append(h("div", { class: "bubble " + (m.role === "user" ? "u" : "a"), text: m.text || t("thinking") })));
+  const main = document.getElementById("main"); main.scrollTop = main.scrollHeight;
+  const btn = document.getElementById("aiSend"); if (btn) btn.disabled = aiBusy;
+}
+
+/* ---------- views ---------- */
+function logo(big) { return h("div", { class: "logo " + (big ? "big" : "small") }, h("span", { class: "mr", text: "MR" }), h("span", { text: "MAKER" })); }
+function viewHome() {
+  const input = h("input", { type: "search", placeholder: t("searchPh"), value: query_, autocomplete: "off", enterkeyhint: "search", "aria-label": t("searchPh") });
+  const go = h("a", { class: "btn primary", target: "_blank", rel: "noopener noreferrer", text: t("searchBtn") });
+  const sync = () => { query_ = input.value.trim(); go.setAttribute("href", query_ ? ENGINES[engine].url + encodeURIComponent(query_) : "#"); };
+  input.addEventListener("input", sync); sync();
+  go.addEventListener("click", e => { if (!query_) { e.preventDefault(); toast(t("emptyQ")); input.focus(); } });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } });
+  const aiBtn = h("button", { class: "btn ink", type: "button", text: "🤖 " + t("aiMode"), onclick: () => go_("ai") });
+  const grid = h("div", { class: "grid" }, SERVICES.map(s => h("button", { class: "tile", type: "button", onclick: () => openService(s) },
+    h("span", { class: "ic", "aria-hidden": "true", text: s.ic }), h("span", { text: t("tileNames") && L[lang].tileNames[s.id] || s.id }))));
+  return h("div", { class: "view home" }, logo(true),
+    h("div", { class: "searchbox" }, input, h("div", { class: "row" }, go, aiBtn)), grid);
+}
+function openService(s) {
+  if (s.tab) return go_(s.tab);
+  const layer = document.getElementById("layer");
+  const close = () => { layer.textContent = ""; };
+  layer.textContent = "";
+  layer.append(h("div", { class: "sheet-bg", onclick: e => { if (e.target === e.currentTarget) close(); } },
+    h("div", { class: "sheet", role: "dialog" },
+      h("div", { style: "font-size:2.4rem", "aria-hidden": "true", text: s.ic }),
+      h("h2", { text: L[lang].tileNames[s.id] }),
+      h("p", { class: "note", text: t("openNote") }),
+      h("div", { class: "row" },
+        h("a", { class: "btn primary", href: s.url, target: "_blank", rel: "noopener noreferrer", text: t("openNow") }),
+        h("button", { class: "btn", type: "button", onclick: close, text: t("close") })))));
+}
+function viewSearch() {
+  const input = h("input", { type: "search", placeholder: t("searchPh"), value: query_, autocomplete: "off", enterkeyhint: "search", "aria-label": t("searchPh") });
+  const go = h("a", { class: "btn primary", target: "_blank", rel: "noopener noreferrer", text: t("goSearch") + " " + ENGINES[engine].name });
+  const recent = JSON.parse(localStorage.getItem("mrm.recent") || "[]");
+  const rbox = h("div");
+  const drawRecent = () => {
+    rbox.textContent = "";
+    rbox.append(h("h2", { text: t("recent") }));
+    const list = JSON.parse(localStorage.getItem("mrm.recent") || "[]");
+    if (!list.length) return rbox.append(h("p", { class: "muted", text: t("noRecent") }));
+    rbox.append(h("div", { class: "chips" }, list.map(r => h("button", { class: "chip", type: "button", text: r, onclick: () => { input.value = r; sync(); input.focus(); } }))));
+  };
+  const sync = () => { query_ = input.value.trim(); go.setAttribute("href", query_ ? ENGINES[engine].url + encodeURIComponent(query_) : "#"); };
+  input.addEventListener("input", sync); sync();
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go.click(); } });
+  go.addEventListener("click", e => {
+    if (!query_) { e.preventDefault(); toast(t("emptyQ")); return; }
+    const list = [query_, ...JSON.parse(localStorage.getItem("mrm.recent") || "[]").filter(x => x !== query_)].slice(0, 8);
+    localStorage.setItem("mrm.recent", JSON.stringify(list)); drawRecent();
+  });
+  drawRecent();
+  const seg = h("div", { class: "seg", role: "group" }, Object.keys(ENGINES).map(k =>
+    h("button", { type: "button", "aria-pressed": String(k === engine), text: ENGINES[k].name, onclick: () => { engine = k; localStorage.setItem("mrm.engine", k); render(); } })));
+  return h("div", { class: "view" }, h("h2", { text: t("search") }), input, h("div", { style: "height:12px" }), seg,
+    h("div", { class: "row", style: "justify-content:flex-start" }, go), h("div", { style: "height:22px" }), rbox);
+}
+function viewAI() {
+  const GT = {
+    ar: ["افتح Gemini", "يفتح Gemini في المتصفح. سجّل دخول بحسابك على Google وابدأ المحادثة."],
+    de: ["Gemini öffnen", "Öffnet Gemini im Browser. Melde dich mit deinem Google-Konto an und starte den Chat."],
+    en: ["Open Gemini", "Opens Gemini in your browser. Sign in with your Google account and start chatting."]
+  }[lang] || ["Open Gemini", ""];
+  return h("div", { class: "view" }, h("h2", { text: t("ai") }),
+    h("p", { class: "muted", text: GT[1] }),
+    h("a", { class: "btn primary", href: GEMINI_URL, target: "_blank", rel: "noopener noreferrer", text: "🤖 " + GT[0] }));
+}
+function viewAlerts() {
+  if (!me) return h("div", { class: "view" }, h("h2", { text: t("alerts") }), h("p", { class: "muted", text: t("needLogin") }), h("button", { class: "btn primary", onclick: () => go_("account"), text: t("login") }));
+  return h("div", { class: "view" }, h("h2", { text: t("alerts") }), h("div", { id: "social-alerts" }));
+}
+function drawAlerts(box) {
+  box.textContent = "";
+  box.append(h("h2", { text: t("incoming") }));
+  const reqs = incomingReqs();
+  if (!reqs.length) box.append(h("p", { class: "muted", text: t("noIncoming") }));
+  reqs.forEach(f => {
+    const other = f.users.find(u => u !== me.uid);
+    box.append(h("div", { class: "item" }, avatarEl(userCache.get(other)),
+      h("div", { class: "grow", text: nameOf(other) }),
+      h("button", { class: "btn small primary", type: "button", text: t("accept"), onclick: async () => { await updateDoc(doc(db, "friendships", f.id), { status: "accepted" }); } }),
+      h("button", { class: "btn small", type: "button", text: t("decline"), onclick: async () => { await deleteDoc(doc(db, "friendships", f.id)); } })));
+  });
+}
+function viewActivity() {
+  const ta = h("textarea", { id: "stIn", placeholder: t("statusPh"), "aria-label": t("statusPh") });
+  let photo = null;
+  const prev = h("div");
+  const file = h("input", { type: "file", accept: "image/*", hidden: true });
+  file.addEventListener("change", () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    resizeImage(f, 800, d => { if (!d) return toast(t("fullPhoto")); photo = d; prev.textContent = ""; prev.append(h("img", { class: "photo", src: d, alt: "" })); });
+  });
+  const postBtn = h("button", { class: "btn primary", type: "button", text: t("post"), onclick: async () => {
+    if (!me) return toast(t("loginFirst"));
+    const text = ta.value.trim(); if (!text && !photo) return;
+    postBtn.disabled = true;
+    try {
+      await addDoc(collection(db, "posts"), { uid: me.uid, name: (profile && profile.name) || t("displayName"), text, img: photo, createdAt: Date.now(), likes: [], comments: [] });
+      ta.value = ""; photo = null; prev.textContent = ""; file.value = "";
+    } catch (e) { toast(t("authErr")); }
+    postBtn.disabled = false;
+  } });
+  const comp = h("div", { class: "card" }, ta, prev,
+    h("div", { class: "row", style: "justify-content:space-between;margin-top:10px" }, h("button", { class: "btn small", type: "button", text: t("addPhoto"), onclick: () => file.click() }), postBtn), file);
+  return h("div", { class: "view" }, h("h2", { text: t("activity") }), me ? comp : h("p", { class: "muted", text: t("loginFirst") }), h("div", { id: "feed" }));
+}
+function drawFeed(box) {
+  box.textContent = "";
+  if (!posts.length) return box.append(h("p", { class: "muted", text: t("noPosts") }));
+  posts.forEach(p => box.append(postCard(p)));
+}
+function postCard(p) {
+  const liked = !!(me && p.likes && p.likes.includes(me.uid));
+  const cbox = h("div", { class: "comments" });
+  (p.comments || []).forEach(c => cbox.append(h("div", { class: "comment" }, h("strong", { text: c.name + ": " }), c.text)));
+  const cin = h("input", { type: "text", placeholder: t("writeComment"), "aria-label": t("writeComment") });
+  const addC = async () => {
+    if (!me) return toast(t("loginFirst"));
+    const v = cin.value.trim(); if (!v) return;
+    cin.value = "";
+    await updateDoc(doc(db, "posts", p.id), { comments: arrayUnion({ uid: me.uid, name: (profile && profile.name) || t("displayName"), text: v, ts: Date.now() }) });
+  };
+  cin.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addC(); } });
+  const like = h("button", { class: "btn small", type: "button", "aria-pressed": String(liked), text: (liked ? "💙 " : "🤍 ") + t("like") + " (" + ((p.likes || []).length) + ")",
+    onclick: async () => {
+      if (!me) return toast(t("loginFirst"));
+      await updateDoc(doc(db, "posts", p.id), { likes: liked ? arrayRemove(me.uid) : arrayUnion(me.uid) });
+    } });
+  const cform = h("div", { class: "cform", hidden: true }, cin, h("button", { class: "btn small", type: "button", text: t("send"), onclick: addC }));
+  const cnt = h("button", { class: "btn small", type: "button", text: t("comment") + " (" + (p.comments || []).length + ")", onclick: () => { cform.hidden = !cform.hidden; if (!cform.hidden) cin.focus(); } });
+  const del = (me && me.uid === p.uid) ? h("button", { class: "btn small", type: "button", text: t("del"), onclick: async () => { await deleteDoc(doc(db, "posts", p.id)); } }) : null;
+  const author = p.uid === (me && me.uid) ? profile : userCache.get(p.uid);
+  return h("article", { class: "card" },
+    h("div", { class: "who" }, avatarEl(author || { name: p.name }), h("div", null, h("strong", { text: p.name || t("displayName") }), h("div", { class: "muted", style: "font-size:.8rem", text: fmt(p.createdAt) }))),
+    p.text ? h("p", { text: p.text }) : null,
+    p.img ? h("img", { class: "photo", src: p.img, alt: "" }) : null,
+    h("div", { class: "acts" }, like, cnt, del), cbox, cform);
+}
+function refreshFeed() { const b = document.getElementById("feed"); if (b) drawFeed(b); }
+function refreshSocial() {
+  const a = document.getElementById("social-alerts"); if (a) drawAlerts(a);
+  const f = document.getElementById("friends-list"); if (f) drawFriends(f);
+}
+function drawFriends(box) {
+  box.textContent = "";
+  const uids = friendUids();
+  if (!uids.length) return box.append(h("p", { class: "muted", text: t("noFriends") }));
+  uids.forEach(uid => box.append(h("div", { class: "item" }, avatarEl(userCache.get(uid)), h("div", { class: "grow", text: nameOf(uid) }))));
+}
+function viewAccount() {
+  if (!me) {
+    const name = h("input", { type: "text", id: "fName", autocomplete: "name", hidden: true, placeholder: t("name") });
+    const email = h("input", { type: "email", id: "fEmail", autocomplete: "email", inputmode: "email", dir: "ltr", placeholder: t("email") });
+    const pass = h("input", { type: "password", id: "fPass", autocomplete: "current-password", dir: "ltr", placeholder: t("password") });
+    const err = h("p", { class: "note", role: "status", style: "color:var(--danger)" });
+    const submit = h("button", { class: "btn primary", type: "button", text: authMode === "signup" ? t("signup") : t("login") });
+    const sw = h("button", { class: "btn small", type: "button", text: authMode === "signup" ? t("switchLogin") : t("switchSignup"), onclick: () => { authMode = authMode === "signup" ? "login" : "signup"; render(); } });
+    name.hidden = authMode !== "signup";
+    submit.addEventListener("click", async () => {
+      err.textContent = ""; submit.disabled = true;
+      try {
+        if (authMode === "signup") {
+          const cred = await createUserWithEmailAndPassword(auth, email.value.trim(), pass.value);
+          await updateProfile(cred.user, { displayName: name.value.trim() || t("displayName") });
+        } else {
+          await signInWithEmailAndPassword(auth, email.value.trim(), pass.value);
+        }
+      } catch (e) { err.textContent = t("authErr") + " (" + (e.code || "") + ")"; }
+      submit.disabled = false;
+    });
+    return h("div", { class: "view" }, h("h2", { text: authMode === "signup" ? t("signup") : t("login") }),
+      name, label("email", email), label("password", pass), submit, h("div", { style: "height:10px" }), err,
+      h("p", { class: "note" }, authMode === "signup" ? t("haveAccount") : t("noAccount"), " ", sw));
+  }
+  const pName = h("input", { type: "text", value: (profile && profile.name) || "", autocomplete: "name" });
+  const pBio = h("textarea", { text: (profile && profile.bio) || "" });
+  const saveBtn = h("button", { class: "btn primary", type: "button", text: t("save"), onclick: async () => {
+    await updateDoc(doc(db, "users", me.uid), { name: pName.value.trim() || t("displayName"), bio: pBio.value.trim() });
+    toast(t("saved"));
+  } });
+  const file = h("input", { type: "file", accept: "image/*", hidden: true });
+  file.addEventListener("change", () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    resizeImage(f, 200, async d => { if (!d) return toast(t("fullPhoto")); await updateDoc(doc(db, "users", me.uid), { avatar: d }); });
+  });
+  const fEmail = h("input", { type: "email", placeholder: t("email"), dir: "ltr", "aria-label": t("addFriend") });
+  const fMsg = h("p", { class: "note", role: "status" });
+  const addF = h("button", { class: "btn small primary", type: "button", text: t("send2"), onclick: async () => {
+    fMsg.textContent = "";
+    const mail = fEmail.value.trim().toLowerCase(); if (!mail) return;
+    const s = await getDocs(query(collection(db, "users"), where("email", "==", mail)));
+    if (s.empty) return fMsg.textContent = t("notFound");
+    const other = s.docs[0].id;
+    if (other === me.uid) return fMsg.textContent = t("notFound");
+    const id = pairId(me.uid, other);
+    const existing = friendships.find(f => f.id === id);
+    if (existing) return fMsg.textContent = t("alreadyDone");
+    await setDoc(doc(db, "friendships", id), { users: [me.uid, other].sort(), requester: me.uid, status: "pending", createdAt: Date.now() });
+    fEmail.value = ""; fMsg.textContent = t("requestSent");
+  } });
+  const flist = h("div", { id: "friends-list" });
+  setTimeout(() => drawFriends(flist), 0);
+  return h("div", { class: "view" }, h("h2", { text: t("account") }),
+    h("div", { class: "row", style: "justify-content:flex-start;margin-bottom:16px" }, avatarEl(profile || {}, "avatar lg"),
+      h("div", null, h("strong", { text: (profile && profile.name) || t("displayName") }), h("div", { class: "muted", dir: "ltr", style: "overflow-wrap:anywhere", text: me.email }))),
+    h("div", { class: "row", style: "justify-content:flex-start" }, h("button", { class: "btn small", type: "button", text: t("photoBtn"), onclick: () => file.click() }), file),
+    label("name", pName), label("bio", pBio), saveBtn,
+    h("button", { class: "btn small", type: "button", style: "margin-inline-start:10px", text: t("logout"), onclick: () => signOut(auth) }),
+    h("div", { style: "height:26px" }),
+    h("h2", { text: t("friends") }),
+    h("div", { class: "row", style: "justify-content:flex-start" }, fEmail, addF), fMsg,
+    flist);
+}
+function label(key, el) { return h("label", { class: "f" }, t(key), el); }
+
+/* ---------- shell ---------- */
+var invItems = [];
+function parseInv(text) {
+  var out = [];
+  text.split(/[\n،,]/).forEach(function (line) {
+    var m = line.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*[×x*]\s*(\d+(?:\.\d+)?)\s*$/);
+    if (m) out.push({ name: m[1].trim(), qty: Number(m[2]), price: Number(m[3]) });
+  });
+  return out;
+}
+function viewInvoice() {
+  var msgs = h("div", { class: "chat" });
+  var table = h("div");
+  var ta = h("textarea", { placeholder: "مثال: خدمة تصميم 2 × 50، استشارة 1 × 30", "aria-label": "invoice" });
+  var hinted = false;
+  function bub(text, who) {
+    msgs.append(h("div", { class: "bubble " + (who === "me" ? "u" : "a"), text: text }));
+  }
+  function drawTable() {
+    table.textContent = "";
+    if (!invItems.length) return;
+    var sum = 0;
+    var rows = invItems.map(function (it) {
+      var line = it.qty * it.price; sum += line;
+      return h("tr", null, h("td", { text: it.name }), h("td", { text: String(it.qty) }), h("td", { text: it.price.toFixed(2) + " €" }), h("td", { text: line.toFixed(2) + " €" }));
+    });
+    table.append(
+      h("style", { text: ".inv-t{width:100%;border-collapse:collapse;margin-top:10px}.inv-t td,.inv-t th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}" }),
+      h("table", { class: "inv-t" }, h("tr", null, h("th", { text: "البند" }), h("th", { text: "الكمية" }), h("th", { text: "السعر" }), h("th", { text: "المجموع" })), rows),
+      h("div", { style: "font-size:1.2rem;font-weight:700;margin-top:10px", text: "المجموع: " + sum.toFixed(2) + " €" }),
+      h("button", { class: "btn primary", type: "button", style: "margin-top:10px", text: "طباعة / حفظ كـ PDF", onclick: function () { window.print(); } }));
+  }
+  function send() {
+    var v = ta.value.trim(); if (!v) return;
+    ta.value = ""; bub(v, "me");
+    var adding = /^أضف/.test(v);
+    var items = parseInv(v);
+    if (items.length) {
+      invItems = adding ? invItems.concat(items) : items;
+      drawTable();
+      bub(adding ? "تمت إضافة البنود للفاتورة." : "الفاتورة جاهزة أدناه.", "bot");
+    } else if (!hinted) {
+      bub("ما فهمت البنود. اكتبها بهالشكل: خدمة تصميم 2 × 50", "bot"); hinted = true;
+    } else {
+      bub("ما فهمت. جرّب مرة ثانية.", "bot");
+    }
+    msgs.scrollIntoView({ block: "end" });
+  }
+  ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  bub("اكتب طلبك وأنا أساعدك.", "bot");
+  drawTable();
+  return h("div", { class: "view" }, h("h2", { text: L[lang].tileNames.invoice }), msgs, table,
+    h("div", { class: "composer", style: "margin-top:14px" }, ta, h("button", { class: "btn primary", type: "button", text: "إرسال", onclick: send })));
+}
+const VIEWS = { home: viewHome, search: viewSearch, ai: viewAI, alerts: viewAlerts, activity: viewActivity, account: viewAccount, invoice: viewInvoice };
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.getElementById("langSel").value = lang;
+  document.getElementById("miniLogo").classList.toggle("on", tab !== "home");
+  const main = document.getElementById("main");
+  main.textContent = "";
+  main.append(VIEWS[tab]());
+  if (tab === "activity") drawFeed(document.getElementById("feed"));
+  if (tab === "alerts") { const b = document.getElementById("social-alerts"); if (b) drawAlerts(b); }
+  main.scrollTop = 0;
+  const bar = document.getElementById("barIn");
+  bar.textContent = "";
+  TABS.forEach(([k, ic]) => {
+    const label_ = (k === "home" ? t("home") : t(k));
+    const b = h("button", { type: "button", "aria-current": k === tab ? "page" : null, onclick: () => go_(k) },
+      h("span", { class: "ic", "aria-hidden": "true", text: ic }), h("span", { text: label_ }));
+    if (k === "alerts" && incomingReqs().length) b.append(h("span", { class: "dot" }));
+    bar.append(b);
+  });
+}
+function go_(name) {
+  if (!VIEWS[name]) name = "home";
+  tab = name;
+  document.getElementById("layer").textContent = "";
+  render();
+}
+document.getElementById("langSel").addEventListener("change", e => {
+  lang = e.target.value; localStorage.setItem("mrm.lang", lang); render();
+});
+render();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body></html>
