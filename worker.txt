@@ -1,0 +1,43 @@
+const SITE = "https://marimohamd123-byte.github.io";
+const MODEL = "gemini-3.8-flash";
+
+export default {
+  async fetch(request, env) {
+    const headers = {
+      "Access-Control-Allow-Origin": SITE,
+      "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Methods": "POST, OPTIONS"
+    };
+    const reply = (data, status = 200) => Response.json(data, { status, headers });
+
+    if (request.method === "OPTIONS") return new Response(null, { headers });
+    if (request.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+
+    try {
+      const { password, message, history = [], tasks = [], now = "" } = await request.json();
+      if (!env.APP_PASSWORD || password !== env.APP_PASSWORD) return reply({ error: "كلمة السر غلط" }, 401);
+      if (!message) return reply({ error: "الرسالة فاضية" }, 400);
+
+      const system = "You are the secretary of the MR MAKER app. Reply in the user's language, briefly. " +
+        "When asked to write an email, output only the email, first line 'Subject: ...'. " +
+        "You cannot send emails or save tasks yourself. Current time: " + now +
+        ". User's tasks: " + JSON.stringify(tasks);
+
+      const contents = [...history, { role: "user", text: String(message) }]
+        .map(m => ({ role: m.role, parts: [{ text: m.text }] }));
+
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents })
+      });
+      const data = await r.json();
+      if (!r.ok) return reply({ error: data.error?.message || "Gemini error" }, 502);
+
+      const answer = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+      return reply({ answer: answer || "ما وصل رد" });
+    } catch (e) {
+      return reply({ error: "خطأ بالخادم" }, 500);
+    }
+  }
+};
