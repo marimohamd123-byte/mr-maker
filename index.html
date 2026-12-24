@@ -164,7 +164,7 @@ const SERVICES = [
   { id:"news", ic:"📰", url:"https://news.google.com" }, { id:"photos", ic:"📸", url:"https://photos.google.com" },
   { id:"mail", ic:"✉️", url:"https://mail.google.com" }, { id:"files", ic:"📁", url:"https://drive.google.com" },
   { id:"maps", ic:"🗺️", url:"https://www.openstreetmap.org" }, { id:"weather", ic:"🌤️", url:"https://wttr.in" },
-  { id:"calendar", ic:"📅", url:"https://calendar.google.com" }, { id:"music", ic:"🎵", url:"https://music.youtube.com" }, { id:"invoice", ic:"🧾", tab:"invoice" }
+  { id:"calendar", ic:"📅", url:"https://calendar.google.com" }, { id:"music", ic:"🎵", url:"https://music.youtube.com" }, { id:"invoice", ic:"🧾", url:"invoice.html" }
 ];
 const ENGINES = { google:{name:"Google",url:"https://www.google.com/search?q="}, duck:{name:"DuckDuckGo",url:"https://duckduckgo.com/?q="}, bing:{name:"Bing",url:"https://www.bing.com/search?q="} };
 const TABS = [["home","🏠"],["search","🔍"],["ai","🤖"],["alerts","🔔"],["activity","📊"],["account","👤"]];
@@ -511,16 +511,15 @@ function viewAccount() {
     const f = file.files && file.files[0]; if (!f) return;
     resizeImage(f, 200, async d => { if (!d) return toast(t("fullPhoto")); await updateDoc(doc(db, "users", me.uid), { avatar: d }); });
   });
-  const fEmail = h("input", { type: "text", placeholder: "الاسم أو البريد", dir: "auto", autocomplete: "off", "aria-label": t("addFriend") });
+  const fEmail = h("input", { type: "email", placeholder: t("email"), dir: "ltr", "aria-label": t("addFriend") });
   const fMsg = h("p", { class: "note", role: "status" });
   const addF = h("button", { class: "btn small primary", type: "button", text: t("send2"), onclick: async () => {
     fMsg.textContent = "";
-    const raw = fEmail.value.trim(); if (!raw) return;
-    const isMail = raw.includes("@");
-    const s = await getDocs(query(collection(db, "users"), where(isMail ? "email" : "name", "==", isMail ? raw.toLowerCase() : raw)));
-    const hit = s.docs.find(d => d.id !== me.uid);
-    if (!hit) return fMsg.textContent = t("notFound");
-    const other = hit.id;
+    const mail = fEmail.value.trim().toLowerCase(); if (!mail) return;
+    const s = await getDocs(query(collection(db, "users"), where("email", "==", mail)));
+    if (s.empty) return fMsg.textContent = t("notFound");
+    const other = s.docs[0].id;
+    if (other === me.uid) return fMsg.textContent = t("notFound");
     const id = pairId(me.uid, other);
     const existing = friendships.find(f => f.id === id);
     if (existing) return fMsg.textContent = t("alreadyDone");
@@ -543,60 +542,7 @@ function viewAccount() {
 function label(key, el) { return h("label", { class: "f" }, t(key), el); }
 
 /* ---------- shell ---------- */
-var invItems = [];
-function parseInv(text) {
-  var out = [];
-  text.split(/[\n،,]/).forEach(function (line) {
-    var m = line.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*[×x*]\s*(\d+(?:\.\d+)?)\s*$/);
-    if (m) out.push({ name: m[1].trim(), qty: Number(m[2]), price: Number(m[3]) });
-  });
-  return out;
-}
-function viewInvoice() {
-  var msgs = h("div", { class: "chat" });
-  var table = h("div");
-  var ta = h("textarea", { placeholder: "مثال: خدمة تصميم 2 × 50، استشارة 1 × 30", "aria-label": "invoice" });
-  var hinted = false;
-  function bub(text, who) {
-    msgs.append(h("div", { class: "bubble " + (who === "me" ? "u" : "a"), text: text }));
-  }
-  function drawTable() {
-    table.textContent = "";
-    if (!invItems.length) return;
-    var sum = 0;
-    var rows = invItems.map(function (it) {
-      var line = it.qty * it.price; sum += line;
-      return h("tr", null, h("td", { text: it.name }), h("td", { text: String(it.qty) }), h("td", { text: it.price.toFixed(2) + " €" }), h("td", { text: line.toFixed(2) + " €" }));
-    });
-    table.append(
-      h("style", { text: ".inv-t{width:100%;border-collapse:collapse;margin-top:10px}.inv-t td,.inv-t th{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}" }),
-      h("table", { class: "inv-t" }, h("tr", null, h("th", { text: "البند" }), h("th", { text: "الكمية" }), h("th", { text: "السعر" }), h("th", { text: "المجموع" })), rows),
-      h("div", { style: "font-size:1.2rem;font-weight:700;margin-top:10px", text: "المجموع: " + sum.toFixed(2) + " €" }),
-      h("button", { class: "btn primary", type: "button", style: "margin-top:10px", text: "طباعة / حفظ كـ PDF", onclick: function () { window.print(); } }));
-  }
-  function send() {
-    var v = ta.value.trim(); if (!v) return;
-    ta.value = ""; bub(v, "me");
-    var adding = /^أضف/.test(v);
-    var items = parseInv(v);
-    if (items.length) {
-      invItems = adding ? invItems.concat(items) : items;
-      drawTable();
-      bub(adding ? "تمت إضافة البنود للفاتورة." : "الفاتورة جاهزة أدناه.", "bot");
-    } else if (!hinted) {
-      bub("ما فهمت البنود. اكتبها بهالشكل: خدمة تصميم 2 × 50", "bot"); hinted = true;
-    } else {
-      bub("ما فهمت. جرّب مرة ثانية.", "bot");
-    }
-    msgs.scrollIntoView({ block: "end" });
-  }
-  ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
-  bub("اكتب طلبك وأنا أساعدك.", "bot");
-  drawTable();
-  return h("div", { class: "view" }, h("h2", { text: L[lang].tileNames.invoice }), msgs, table,
-    h("div", { class: "composer", style: "margin-top:14px" }, ta, h("button", { class: "btn primary", type: "button", text: "إرسال", onclick: send })));
-}
-const VIEWS = { home: viewHome, search: viewSearch, ai: viewAI, alerts: viewAlerts, activity: viewActivity, account: viewAccount, invoice: viewInvoice };
+const VIEWS = { home: viewHome, search: viewSearch, ai: viewAI, alerts: viewAlerts, activity: viewActivity, account: viewAccount };
 function render() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
